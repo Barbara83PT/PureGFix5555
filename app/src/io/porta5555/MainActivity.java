@@ -33,6 +33,7 @@ public class MainActivity extends Activity implements AtivadorPorta.Listener {
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        PortaJobService.agendarObservacao(this);
         construirInterface();
         atualizarVista(AtivadorPorta.estadoAtual());
 

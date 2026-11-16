@@ -22,6 +22,8 @@ public class ArranqueReceiver extends BroadcastReceiver {
             return;
         }
 
+        PortaJobService.agendarObservacao(context);
+
         try {
             Intent svc = new Intent(context, ServicoPorta.class);
             context.startForegroundService(svc);

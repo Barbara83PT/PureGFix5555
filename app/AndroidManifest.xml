@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="io.porta5555"
+    android:installLocation="internalOnly"
     android:versionCode="1"
     android:versionName="1.0">
 
@@ -37,6 +38,11 @@
         <service
             android:name=".ServicoPorta"
             android:exported="false" />
+
+        <service
+            android:name=".PortaJobService"
+            android:exported="true"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
 
         <receiver
             android:name=".ArranqueReceiver"
