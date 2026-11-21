@@ -1,4 +1,4 @@
-package io.porta5555;
+package io.pureg.fix5555;
 
 import android.content.Context;
 
@@ -30,7 +30,7 @@ final class CofreChaves {
     private static final String FICHEIRO_PRIVADA = "adbkey";
     private static final String FICHEIRO_PUBLICA = "adbkey.pub";
     private static final String FICHEIRO_ORIGEM = "adbkey.origem";
-    private static final String NOME_CHAVE = "Porta5555@tv";
+    private static final String NOME_CHAVE = "PureGFix5555@tv";
 
     private CofreChaves() {}
 

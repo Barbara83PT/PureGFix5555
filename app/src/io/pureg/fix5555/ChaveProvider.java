@@ -1,4 +1,4 @@
-package io.porta5555;
+package io.pureg.fix5555;
 
 import android.content.ContentProvider;
 import android.content.ContentValues;
@@ -22,13 +22,13 @@ import java.nio.file.Files;
  * {@code adbkey} em formato PEM diretamente para a aplicação, sem expor nunca o segredo em leituras.
  *
  * <ul>
- *   <li>Escrever: {@code adb exec-in content write --uri content://io.porta5555.chave/adbkey < ~/.android/adbkey}</li>
- *   <li>Consultar: {@code adb shell content query --uri content://io.porta5555.chave/adbkey}</li>
- *   <li>Apagar: {@code adb shell content delete --uri content://io.porta5555.chave/adbkey}</li>
+ *   <li>Escrever: {@code adb exec-in content write --uri content://io.pureg.fix5555.chave/adbkey < ~/.android/adbkey}</li>
+ *   <li>Consultar: {@code adb shell content query --uri content://io.pureg.fix5555.chave/adbkey}</li>
+ *   <li>Apagar: {@code adb shell content delete --uri content://io.pureg.fix5555.chave/adbkey}</li>
  * </ul>
  */
 public class ChaveProvider extends ContentProvider {
-    private static final String TAG = "Porta5555";
+    private static final String TAG = "PureGFix5555";
     private static final int SHELL_UID = 2000;
     private static final String SEGMENTO = "adbkey";
 
@@ -42,7 +42,7 @@ public class ChaveProvider extends ContentProvider {
             throw new SecurityException("Apenas o adb pode gerir a chave");
         }
         if (uri == null || !SEGMENTO.equals(uri.getLastPathSegment())) {
-            throw new FileNotFoundException("URI inválido; utilize content://io.porta5555.chave/adbkey");
+            throw new FileNotFoundException("URI inválido; utilize content://io.pureg.fix5555.chave/adbkey");
         }
     }
 

@@ -1,10 +1,16 @@
-package io.porta5555;
+package io.pureg.fix5555;
 
 import android.app.Activity;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.os.Bundle;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.StyleSpan;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -16,12 +22,24 @@ import android.widget.TextView;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Ecrã principal da aplicação Porta 5555 (adaptado para comando de TV e toque).
+ * Ecrã principal da aplicação PureG Fix5555 (PureG 2D OLED frameless, 100% D-Pad e toque).
  */
 public class MainActivity extends Activity implements AtivadorPorta.Listener {
+    private static final int COR_FUNDO = 0xFF000000;
+    private static final int COR_BRANCO = 0xFFFFFFFF;
+    private static final int COR_GELO = 0xFFEDF2FF;
+    private static final int COR_SECUNDARIO = 0xFF8A8D93;
+    private static final int COR_ROXO = 0xFF5E24B6;
+    private static final int COR_COBALTO = 0xFF3358F4;
+    private static final int COR_MAGENTA = 0xFFE028B6;
+    private static final int COR_CORAL = 0xFFFF7866;
+    private static final int COR_TURQUESA = 0xFF2AD5E8;
+    private static final int COR_LINHA_SUAVE = 0x1FFFFFFF;
+    private static final int COR_FOCO_FUNDO = 0x12FFFFFF;
+
     private final AtomicBoolean ocupado = new AtomicBoolean(false);
 
-    private LinearLayout cartaoEstado;
+    private View barraEstado;
     private TextView txtEstadoTitulo;
     private TextView txtEstadoMsg;
     private TextView txtComandoAdb;
@@ -75,7 +93,7 @@ public class MainActivity extends Activity implements AtivadorPorta.Listener {
                     atualizarVista(AtivadorPorta.estadoAtual());
                 });
             }
-        }, "Porta5555-UI").start();
+        }, "PureGFix5555-UI").start();
     }
 
     private void atualizarBotoes() {
@@ -87,36 +105,31 @@ public class MainActivity extends Activity implements AtivadorPorta.Listener {
     private void atualizarVista(AtivadorPorta.Estado estado) {
         if (txtEstadoTitulo == null) return;
 
-        int fundo;
-        int borda;
+        int corAcento;
         String tituloEstado;
         switch (estado.fase) {
             case ATIVA:
-                fundo = 0xFF133827;
-                borda = 0xFF2AD17B;
+                corAcento = COR_TURQUESA;
                 tituloEstado = "ATIVA — Porta 5555 aberta";
                 break;
             case A_VERIFICAR:
             case A_ATIVAR:
-                fundo = 0xFF332A12;
-                borda = 0xFFF2B84B;
+                corAcento = COR_COBALTO;
                 tituloEstado = "A PROCESSAR...";
                 break;
             case ACAO_NECESSARIA:
-                fundo = 0xFF3C2512;
-                borda = 0xFFF59E42;
+                corAcento = COR_CORAL;
                 tituloEstado = "AÇÃO NECESSÁRIA";
                 break;
             default:
-                fundo = 0xFF3C1B1E;
-                borda = 0xFFF06464;
+                corAcento = COR_MAGENTA;
                 tituloEstado = "ERRO";
                 break;
         }
 
-        cartaoEstado.setBackground(caixa(fundo, borda, 2, 14));
+        barraEstado.setBackgroundColor(corAcento);
         txtEstadoTitulo.setText(tituloEstado + "  (" + estado.hora + ")");
-        txtEstadoTitulo.setTextColor(borda);
+        txtEstadoTitulo.setTextColor(corAcento);
         txtEstadoMsg.setText(estado.mensagem);
 
         String ip = AtivadorPorta.obterIpLocal();
@@ -125,7 +138,7 @@ public class MainActivity extends Activity implements AtivadorPorta.Listener {
 
         boolean perm = AtivadorPorta.temPermissaoSettings(this);
         txtPermissao.setText("Permissão WRITE_SECURE_SETTINGS:  " + (perm ? "Concedida" : "Pendente"));
-        txtPermissao.setTextColor(perm ? 0xFF7BE8A8 : 0xFFF5B673);
+        txtPermissao.setTextColor(perm ? COR_TURQUESA : COR_CORAL);
 
         String origem = CofreChaves.origem(this);
         String impressao = CofreChaves.impressaoCurta(this);
@@ -141,91 +154,126 @@ public class MainActivity extends Activity implements AtivadorPorta.Listener {
 
     private void construirInterface() {
         ScrollView scroll = new ScrollView(this);
-        scroll.setBackgroundColor(0xFF0F141C);
+        scroll.setBackgroundColor(COR_FUNDO);
         scroll.setFillViewport(true);
 
         LinearLayout raiz = new LinearLayout(this);
         raiz.setOrientation(LinearLayout.VERTICAL);
-        int padH = dp(36);
-        int padV = dp(28);
-        raiz.setPadding(padH, padV, padH, padV);
+        raiz.setBackgroundColor(COR_FUNDO);
+        raiz.setPadding(dp(36), dp(28), dp(36), dp(24));
 
         TextView titulo = new TextView(this);
-        titulo.setText("Porta 5555");
-        titulo.setTextColor(Color.WHITE);
+        SpannableStringBuilder marca = new SpannableStringBuilder("PureG Fix5555");
+        marca.setSpan(new StyleSpan(Typeface.BOLD), 0, 5, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        marca.setSpan(new ForegroundColorSpan(COR_BRANCO), 0, 5, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        marca.setSpan(new ForegroundColorSpan(COR_SECUNDARIO), 5, marca.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        titulo.setText(marca);
         titulo.setTextSize(TypedValue.COMPLEX_UNIT_SP, 28);
-        titulo.setTypeface(Typeface.DEFAULT_BOLD);
         raiz.addView(titulo);
 
         TextView subtitulo = new TextView(this);
         subtitulo.setText("Mantém o ADB ativo na porta fixa 5555 após reiniciar a box.");
-        subtitulo.setTextColor(0xFF9FB0C7);
+        subtitulo.setTextColor(COR_SECUNDARIO);
         subtitulo.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        subtitulo.setPadding(0, dp(4), 0, dp(18));
+        subtitulo.setPadding(0, dp(4), 0, dp(16));
         raiz.addView(subtitulo);
 
-        cartaoEstado = new LinearLayout(this);
-        cartaoEstado.setOrientation(LinearLayout.VERTICAL);
-        cartaoEstado.setPadding(dp(20), dp(16), dp(20), dp(16));
-        cartaoEstado.setBackground(caixa(0xFF18212E, 0xFF33445C, 2, 14));
+        View barraFluxo = new View(this);
+        barraFluxo.setBackground(new GradientDrawable(
+                GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{COR_ROXO, COR_COBALTO, COR_MAGENTA, COR_CORAL}));
+        LinearLayout.LayoutParams lpFluxo = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(2));
+        lpFluxo.bottomMargin = dp(18);
+        raiz.addView(barraFluxo, lpFluxo);
+
+        LinearLayout blocoEstado = new LinearLayout(this);
+        blocoEstado.setOrientation(LinearLayout.HORIZONTAL);
+
+        barraEstado = new View(this);
+        barraEstado.setBackgroundColor(COR_COBALTO);
+        blocoEstado.addView(barraEstado, new LinearLayout.LayoutParams(
+                dp(3), LinearLayout.LayoutParams.MATCH_PARENT));
+
+        LinearLayout colEstado = new LinearLayout(this);
+        colEstado.setOrientation(LinearLayout.VERTICAL);
+        colEstado.setPadding(dp(16), dp(2), 0, dp(2));
 
         txtEstadoTitulo = new TextView(this);
         txtEstadoTitulo.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
         txtEstadoTitulo.setTypeface(Typeface.DEFAULT_BOLD);
-        cartaoEstado.addView(txtEstadoTitulo);
+        colEstado.addView(txtEstadoTitulo);
 
         txtEstadoMsg = new TextView(this);
-        txtEstadoMsg.setTextColor(0xFFE9EFF7);
+        txtEstadoMsg.setTextColor(COR_GELO);
         txtEstadoMsg.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        txtEstadoMsg.setPadding(0, dp(6), 0, dp(10));
-        cartaoEstado.addView(txtEstadoMsg);
+        txtEstadoMsg.setPadding(0, dp(6), 0, dp(8));
+        colEstado.addView(txtEstadoMsg);
 
         txtComandoAdb = new TextView(this);
-        txtComandoAdb.setTextColor(0xFFB7D6FF);
+        txtComandoAdb.setTextColor(COR_TURQUESA);
         txtComandoAdb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         txtComandoAdb.setTypeface(Typeface.MONOSPACE);
-        cartaoEstado.addView(txtComandoAdb);
+        colEstado.addView(txtComandoAdb);
 
-        raiz.addView(cartaoEstado, margensInferiores(dp(16)));
+        blocoEstado.addView(colEstado, new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        raiz.addView(blocoEstado);
 
-        LinearLayout cartaoInfo = new LinearLayout(this);
-        cartaoInfo.setOrientation(LinearLayout.VERTICAL);
-        cartaoInfo.setPadding(dp(20), dp(16), dp(20), dp(16));
-        cartaoInfo.setBackground(caixa(0xFF18212E, 0xFF2B3A4E, 1, 14));
+        raiz.addView(criarDivisor());
 
         TextView tituloInfo = new TextView(this);
-        tituloInfo.setText("Diagnóstico do sistema");
-        tituloInfo.setTextColor(Color.WHITE);
-        tituloInfo.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
-        tituloInfo.setTypeface(Typeface.DEFAULT_BOLD);
+        tituloInfo.setText("DIAGNÓSTICO DO SISTEMA");
+        tituloInfo.setTextColor(COR_SECUNDARIO);
+        tituloInfo.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        tituloInfo.setLetterSpacing(0.08f);
         tituloInfo.setPadding(0, 0, 0, dp(8));
-        cartaoInfo.addView(tituloInfo);
+        raiz.addView(tituloInfo);
 
         txtPermissao = linhaDiagnostico();
         txtChave = linhaDiagnostico();
         txtPortaAtual = linhaDiagnostico();
-        cartaoInfo.addView(txtPermissao);
-        cartaoInfo.addView(txtChave);
-        cartaoInfo.addView(txtPortaAtual);
+        raiz.addView(txtPermissao);
+        raiz.addView(txtChave);
+        raiz.addView(txtPortaAtual);
 
-        raiz.addView(cartaoInfo, margensInferiores(dp(20)));
+        raiz.addView(criarDivisor());
 
         btnVerificar = criarBotao("Verificar / Ativar Porta 5555");
         btnVerificar.setOnClickListener(v -> executarEmFundo(false, true));
-        raiz.addView(btnVerificar, margensInferiores(dp(12)));
+        raiz.addView(btnVerificar, margensInferiores(dp(8)));
 
         btnTestarTls = criarBotao("Testar Reativação via Depuração sem fios (TLS -> 5555)");
         btnTestarTls.setOnClickListener(v -> executarEmFundo(true, false));
         raiz.addView(btnTestarTls);
+
+        TextView detalhe = new TextView(this);
+        detalhe.setText("ADB :5555 · v1.0.0");
+        detalhe.setTextColor(COR_SECUNDARIO);
+        detalhe.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        detalhe.setGravity(Gravity.END);
+        detalhe.setPadding(0, dp(20), 0, 0);
+        raiz.addView(detalhe);
 
         scroll.addView(raiz);
         setContentView(scroll);
         btnVerificar.requestFocus();
     }
 
+    private View criarDivisor() {
+        View div = new View(this);
+        div.setBackgroundColor(COR_LINHA_SUAVE);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(1));
+        lp.topMargin = dp(18);
+        lp.bottomMargin = dp(18);
+        div.setLayoutParams(lp);
+        return div;
+    }
+
     private TextView linhaDiagnostico() {
         TextView tv = new TextView(this);
-        tv.setTextColor(0xFFD0DCEB);
+        tv.setTextColor(COR_GELO);
         tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         tv.setPadding(0, dp(3), 0, dp(3));
         return tv;
@@ -235,9 +283,8 @@ public class MainActivity extends Activity implements AtivadorPorta.Listener {
         Button b = new Button(this);
         b.setText(texto);
         b.setAllCaps(false);
-        b.setTextColor(Color.WHITE);
+        b.setStateListAnimator(null);
         b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        b.setTypeface(Typeface.DEFAULT_BOLD);
         b.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
         b.setPadding(dp(18), dp(14), dp(18), dp(14));
         b.setFocusable(true);
@@ -249,18 +296,40 @@ public class MainActivity extends Activity implements AtivadorPorta.Listener {
 
     private void aplicarEstiloBotao(Button b, boolean focado) {
         if (focado) {
-            b.setBackground(caixa(0xFF2B4D78, 0xFF66B2FF, 3, 12));
-        } else {
-            b.setBackground(caixa(0xFF1F344D, 0xFF365378, 1, 12));
-        }
-    }
+            GradientDrawable fundo = new GradientDrawable();
+            fundo.setColor(COR_FOCO_FUNDO);
 
-    private GradientDrawable caixa(int corFundo, int corBorda, int larguraBordaDp, int raioDp) {
-        GradientDrawable gd = new GradientDrawable();
-        gd.setColor(corFundo);
-        gd.setStroke(dp(larguraBordaDp), corBorda);
-        gd.setCornerRadius(dp(raioDp));
-        return gd;
+            GradientDrawable barraEsquerda = new GradientDrawable();
+            barraEsquerda.setColor(COR_TURQUESA);
+
+            GradientDrawable barraInferior = new GradientDrawable(
+                    GradientDrawable.Orientation.LEFT_RIGHT,
+                    new int[]{COR_ROXO, COR_COBALTO, COR_MAGENTA, COR_CORAL});
+
+            LayerDrawable ld = new LayerDrawable(new Drawable[]{fundo, barraEsquerda, barraInferior});
+            ld.setLayerGravity(1, Gravity.START | Gravity.FILL_VERTICAL);
+            ld.setLayerWidth(1, dp(4));
+            ld.setLayerGravity(2, Gravity.BOTTOM | Gravity.FILL_HORIZONTAL);
+            ld.setLayerHeight(2, dp(2));
+
+            b.setBackground(ld);
+            b.setTextColor(COR_BRANCO);
+            b.setTypeface(Typeface.DEFAULT_BOLD);
+        } else {
+            GradientDrawable fundo = new GradientDrawable();
+            fundo.setColor(Color.TRANSPARENT);
+
+            GradientDrawable linha = new GradientDrawable();
+            linha.setColor(COR_LINHA_SUAVE);
+
+            LayerDrawable ld = new LayerDrawable(new Drawable[]{fundo, linha});
+            ld.setLayerGravity(1, Gravity.BOTTOM | Gravity.FILL_HORIZONTAL);
+            ld.setLayerHeight(1, dp(1));
+
+            b.setBackground(ld);
+            b.setTextColor(COR_GELO);
+            b.setTypeface(Typeface.DEFAULT);
+        }
     }
 
     private LinearLayout.LayoutParams margensInferiores(int inferiorPx) {

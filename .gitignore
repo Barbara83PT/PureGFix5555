@@ -3,4 +3,6 @@ out/
 *.idsig
 *.keystore
 *.jks
+*.p12
+signing.properties
 .DS_Store

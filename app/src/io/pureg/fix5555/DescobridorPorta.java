@@ -1,4 +1,4 @@
-package io.porta5555;
+package io.pureg.fix5555;
 
 import android.content.Context;
 import android.net.nsd.NsdManager;
@@ -26,7 +26,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * Tenta primeiro por mDNS ({@link NsdManager}) e recorre a varrimento em {@code 127.0.0.1} se o mDNS não responder.
  */
 final class DescobridorPorta {
-    private static final String TAG = "Porta5555";
+    private static final String TAG = "PureGFix5555";
     private static final String TIPO_SERVICO = "_adb-tls-connect._tcp.";
     private static final int PORTA_INICIAL = 30000;
     private static final int PORTA_FINAL = 50999;
@@ -99,7 +99,7 @@ final class DescobridorPorta {
         try {
             WifiManager wifi = (WifiManager) context.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
             if (wifi != null) {
-                lock = wifi.createMulticastLock("Porta5555-mDNS");
+                lock = wifi.createMulticastLock("PureGFix5555-mDNS");
                 lock.setReferenceCounted(false);
                 lock.acquire();
             }

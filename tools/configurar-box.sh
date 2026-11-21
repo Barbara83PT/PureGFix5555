@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Instala e configura a aplicação Porta 5555 numa box Android TV / Google TV via ADB.
+# Instala e configura a aplicação PureG Fix5555 numa box Android TV / Google TV via ADB.
 #
 #   bash tools/configurar-box.sh 192.0.2.10
 set -euo pipefail
@@ -18,7 +18,7 @@ fi
 
 command -v adb >/dev/null 2>&1 || { echo "adb não encontrado no PATH." >&2; exit 1; }
 
-APK="Porta5555.apk"
+APK="PureGFix5555.apk"
 if $FORCAR_BUILD || [ ! -f "$APK" ]; then
   bash ./build.sh
 fi
@@ -85,34 +85,34 @@ echo "1/4 A instalar $APK na memória interna..."
 adb -s "$SERIAL" install -r -f "$APK"
 
 echo "2/4 A conceder permissão WRITE_SECURE_SETTINGS e isenções de bateria..."
-adb -s "$SERIAL" shell pm grant io.porta5555 android.permission.WRITE_SECURE_SETTINGS
-adb -s "$SERIAL" shell dumpsys deviceidle whitelist +io.porta5555 >/dev/null 2>&1 || true
-adb -s "$SERIAL" shell cmd appops set io.porta5555 RUN_IN_BACKGROUND allow >/dev/null 2>&1 || true
-adb -s "$SERIAL" shell cmd appops set io.porta5555 RUN_ANY_IN_BACKGROUND allow >/dev/null 2>&1 || true
+adb -s "$SERIAL" shell pm grant io.pureg.fix5555 android.permission.WRITE_SECURE_SETTINGS
+adb -s "$SERIAL" shell dumpsys deviceidle whitelist +io.pureg.fix5555 >/dev/null 2>&1 || true
+adb -s "$SERIAL" shell cmd appops set io.pureg.fix5555 RUN_IN_BACKGROUND allow >/dev/null 2>&1 || true
+adb -s "$SERIAL" shell cmd appops set io.pureg.fix5555 RUN_ANY_IN_BACKGROUND allow >/dev/null 2>&1 || true
 
 ADBKEY="$HOME/.android/adbkey"
 if [ -f "$ADBKEY" ]; then
   echo "3/4 A importar a chave ADB local para a aplicação..."
-  adb -s "$SERIAL" exec-in content write --uri content://io.porta5555.chave/adbkey < "$ADBKEY" || true
+  adb -s "$SERIAL" exec-in content write --uri content://io.pureg.fix5555.chave/adbkey < "$ADBKEY" || true
   ESTADO_CHAVE=""
   for _ in 1 2 3 4 5 6; do
-    ESTADO_CHAVE="$(adb -s "$SERIAL" shell content query --uri content://io.porta5555.chave/adbkey 2>/dev/null || true)"
+    ESTADO_CHAVE="$(adb -s "$SERIAL" shell content query --uri content://io.pureg.fix5555.chave/adbkey 2>/dev/null || true)"
     case "$ESTADO_CHAVE" in
       *presente=1*origem=importada*) break ;;
     esac
     sleep 0.5
   done
   if ! printf '%s' "$ESTADO_CHAVE" | grep -q 'origem=importada'; then
-    adb -s "$SERIAL" shell content write --uri content://io.porta5555.chave/adbkey < "$ADBKEY" || true
+    adb -s "$SERIAL" shell content write --uri content://io.pureg.fix5555.chave/adbkey < "$ADBKEY" || true
     sleep 1
-    ESTADO_CHAVE="$(adb -s "$SERIAL" shell content query --uri content://io.porta5555.chave/adbkey 2>/dev/null || true)"
+    ESTADO_CHAVE="$(adb -s "$SERIAL" shell content query --uri content://io.pureg.fix5555.chave/adbkey 2>/dev/null || true)"
   fi
   echo "Estado da chave na box: $ESTADO_CHAVE"
 else
   echo "3/4 Aviso: $ADBKEY não encontrado; a app irá gerar uma chave própria."
 fi
 
-echo "4/4 A abrir a aplicação Porta 5555 na box..."
-adb -s "$SERIAL" shell am start -n io.porta5555/.MainActivity
+echo "4/4 A abrir a aplicação PureG Fix5555 na box..."
+adb -s "$SERIAL" shell am start -n io.pureg.fix5555/.MainActivity
 
 echo "Configuração concluída."

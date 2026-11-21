@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Compila o APK da aplicação Porta 5555 sem Gradle: aapt2 -> javac -> d8 -> zipalign -> apksigner.
+# Compila o APK da aplicação PureG Fix5555 sem Gradle: aapt2 -> javac -> d8 -> zipalign -> apksigner.
 set -euo pipefail
 cd "$(dirname "$0")"
 
-OUTPUT_APK="Porta5555.apk"
+OUTPUT_APK="PureGFix5555.apk"
 if [ "${1:-}" = "--out" ] && [ -n "${2:-}" ]; then
   OUTPUT_APK="$2"
 fi
@@ -57,18 +57,48 @@ fi
 
 "$BT/zipalign" -f -p 4 out/base.apk out/aligned.apk
 
-KEYSTORE="${PORTA5555_KEYSTORE:-}"
-if [ -n "$KEYSTORE" ]; then
-  [ -n "${PORTA5555_KEYSTORE_PASS:-}" ] || { echo "Defina PORTA5555_KEYSTORE_PASS." >&2; exit 1; }
-  apksigner sign --ks "$KEYSTORE" --ks-pass env:PORTA5555_KEYSTORE_PASS --key-pass env:PORTA5555_KEYSTORE_PASS \
-    --out "$OUTPUT_APK" out/aligned.apk
-else
-  LOCAL="porta5555-local.keystore"
-  if [ ! -f "$LOCAL" ]; then
-    "$KEYTOOL" -genkeypair -keystore "$LOCAL" -alias porta5555 -keyalg RSA -keysize 2048 -validity 20000 \
-      -storepass porta5555-local -keypass porta5555-local -dname "CN=Porta 5555 (local)"
+KEYSTORE="${PURE_G_KEYSTORE:-${PORTA5555_KEYSTORE:-}}"
+KS_PASS="${PURE_G_KEYSTORE_PASS:-${PORTA5555_KEYSTORE_PASS:-}}"
+KEY_ALIAS="${PURE_G_KEY_ALIAS:-}"
+
+if [ -z "$KEYSTORE" ]; then
+  PROPS="${PURE_G_SIGNING_PROPS:-$HOME/.pureg-assinaturas/pureg-fix5555/signing.properties}"
+  if [ -f "$PROPS" ]; then
+    while IFS='=' read -r k v || [ -n "${k:-}" ]; do
+      k="${k#"${k%%[![:space:]]*}"}"
+      k="${k%"${k##*[![:space:]]}"}"
+      v="${v%$'\r'}"
+      v="${v#"${v%%[![:space:]]*}"}"
+      v="${v%"${v##*[![:space:]]}"}"
+      case "$k" in
+        storeFile) KEYSTORE="$v" ;;
+        storePassword) KS_PASS="$v" ;;
+        keyAlias) KEY_ALIAS="$v" ;;
+      esac
+    done < "$PROPS"
   fi
-  apksigner sign --ks "$LOCAL" --ks-pass pass:porta5555-local --key-pass pass:porta5555-local \
+fi
+
+if [ -n "$KEYSTORE" ]; then
+  [ -f "$KEYSTORE" ] || { echo "Keystore não encontrada: $KEYSTORE" >&2; exit 1; }
+  [ -n "$KS_PASS" ] || { echo "Defina PURE_G_KEYSTORE_PASS ou storePassword em signing.properties." >&2; exit 1; }
+  export PURE_G_KS_PASS="$KS_PASS"
+  if [ -n "$KEY_ALIAS" ]; then
+    apksigner sign --ks "$KEYSTORE" --ks-pass env:PURE_G_KS_PASS --key-pass env:PURE_G_KS_PASS \
+      --ks-key-alias "$KEY_ALIAS" --out "$OUTPUT_APK" out/aligned.apk
+  else
+    apksigner sign --ks "$KEYSTORE" --ks-pass env:PURE_G_KS_PASS --key-pass env:PURE_G_KS_PASS \
+      --out "$OUTPUT_APK" out/aligned.apk
+  fi
+  unset PURE_G_KS_PASS KS_PASS
+else
+  echo "Aviso: assinatura oficial não configurada; a assinar com chave local de teste." >&2
+  LOCAL="pureg-fix5555-local.keystore"
+  if [ ! -f "$LOCAL" ]; then
+    "$KEYTOOL" -genkeypair -keystore "$LOCAL" -alias pureg-fix5555 -keyalg RSA -keysize 2048 -validity 20000 \
+      -storepass pureg-fix5555-local -keypass pureg-fix5555-local -dname "CN=PureG Fix5555 (local)"
+  fi
+  apksigner sign --ks "$LOCAL" --ks-pass pass:pureg-fix5555-local --key-pass pass:pureg-fix5555-local \
     --out "$OUTPUT_APK" out/aligned.apk
 fi
 

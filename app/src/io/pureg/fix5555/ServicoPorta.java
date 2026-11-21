@@ -1,4 +1,4 @@
-package io.porta5555;
+package io.pureg.fix5555;
 
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -22,8 +22,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * (ou quando solicitado pela interface) e termina logo de seguida.
  */
 public class ServicoPorta extends Service {
-    private static final String TAG = "Porta5555";
-    private static final String CANAL_ID = "porta5555_estado";
+    private static final String TAG = "PureGFix5555";
+    private static final String CANAL_ID = "pureg_fix5555_estado";
     private static final int NOTIF_ID = 5555;
     private static final long JANELA_OBSERVADOR_MS = 10L * 60_000L;
     static final String EXTRA_FORCAR_TLS = "forcar_tls";
@@ -88,7 +88,7 @@ public class ServicoPorta extends Service {
                 stopForeground(STOP_FOREGROUND_DETACH);
                 stopSelf(startId);
             }
-        }, "Porta5555-Worker").start();
+        }, "PureGFix5555-Worker").start();
 
         return START_NOT_STICKY;
     }
@@ -117,7 +117,7 @@ public class ServicoPorta extends Service {
                         } finally {
                             A_EXECUTAR.set(false);
                         }
-                    }, "Porta5555-Observer").start();
+                    }, "PureGFix5555-Observer").start();
                 }
             }
         };
@@ -149,7 +149,7 @@ public class ServicoPorta extends Service {
         if (nm == null) return;
         NotificationChannel canal = new NotificationChannel(
                 CANAL_ID,
-                "Porta 5555",
+                "PureG Fix5555",
                 NotificationManager.IMPORTANCE_LOW);
         canal.setDescription("Estado da ativação automática da porta ADB 5555");
         canal.setShowBadge(false);
@@ -166,7 +166,7 @@ public class ServicoPorta extends Service {
 
         return new Notification.Builder(this, CANAL_ID)
                 .setSmallIcon(R.drawable.ic_launcher)
-                .setContentTitle("Porta 5555")
+                .setContentTitle("PureG Fix5555")
                 .setContentText(texto)
                 .setContentIntent(pi)
                 .setOnlyAlertOnce(true)

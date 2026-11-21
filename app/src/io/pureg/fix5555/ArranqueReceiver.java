@@ -1,4 +1,4 @@
-package io.porta5555;
+package io.pureg.fix5555;
 
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -10,7 +10,7 @@ import android.util.Log;
  * Arranca o {@link ServicoPorta} quando a box inicia ou quando a aplicação é atualizada.
  */
 public class ArranqueReceiver extends BroadcastReceiver {
-    private static final String TAG = "Porta5555";
+    private static final String TAG = "PureGFix5555";
 
     @Override public void onReceive(Context context, Intent intent) {
         String acao = intent == null ? "" : String.valueOf(intent.getAction());

@@ -1,4 +1,4 @@
-package io.porta5555;
+package io.pureg.fix5555;
 
 import android.Manifest;
 import android.content.ContentResolver;
@@ -30,7 +30,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * Orquestra a verificação e reativação da porta ADB 5555 no próprio dispositivo.
  */
 final class AtivadorPorta {
-    private static final String TAG = "Porta5555";
+    private static final String TAG = "PureGFix5555";
     private static final String SETTING_ADB_WIFI = "adb_wifi_enabled";
     private static final String SETTING_ALLOWED_TIME = "adb_allowed_connection_time";
 

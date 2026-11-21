@@ -1,4 +1,4 @@
-package io.porta5555;
+package io.pureg.fix5555;
 
 import android.app.job.JobInfo;
 import android.app.job.JobParameters;
@@ -17,7 +17,7 @@ import android.util.Log;
  * o sistema acorda este serviço para fixar automaticamente a porta 5555.
  */
 public class PortaJobService extends JobService {
-    private static final String TAG = "Porta5555";
+    private static final String TAG = "PureGFix5555";
     private static final int JOB_ID = 555501;
     private static final Handler PRINCIPAL = new Handler(Looper.getMainLooper());
 
@@ -67,7 +67,7 @@ public class PortaJobService extends JobService {
                 jobFinished(params, false);
                 PRINCIPAL.postDelayed(() -> agendarObservacao(appCtx), 250);
             }
-        }, "Porta5555-Job").start();
+        }, "PureGFix5555-Job").start();
 
         return true;
     }
